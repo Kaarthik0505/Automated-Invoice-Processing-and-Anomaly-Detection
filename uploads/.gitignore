@@ -1,0 +1,11 @@
+# Virtual Environment
+.venv/
+__pycache__/
+
+# User Uploads (Keep the folder, but ignore the images inside)
+uploads/*
+!uploads/.gitkeep
+
+# Ignore the heavy presentation and PDF files from the code repo
+*.pptx
+*.pdf

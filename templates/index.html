@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice AI – Professional Invoice Analyzer</title>
+  <meta name="description" content="AI-powered invoice analyzer with OCR, anomaly detection, and automated reporting." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════ NAVBAR ══════════════════════════ -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+    </div>
+    <span class="brand-text">Invoice<span class="brand-accent">AI</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#upload-section" class="nav-link">Analyze</a>
+    <a href="#results-section" class="nav-link">Results</a>
+    <button id="nav-report-btn" class="btn-outline-sm">Technical Report</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════ HERO ══════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Powered by Tesseract OCR · Isolation Forest · OpenCV</div>
+    <h1 class="hero-title">Professional Invoice<br/><span class="gradient-text">Analyzer & Detector</span></h1>
+    <p class="hero-subtitle">
+      Upload multiple invoice images for instant OCR extraction, validation,
+      anomaly detection, and downloadable reports — all in one place.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-chip"><span class="stat-num" id="stat-processed">0</span><span>Invoices Processed</span></div>
+      <div class="stat-chip"><span class="stat-num" id="stat-anomalies">0</span><span>Anomalies Found</span></div>
+      <div class="stat-chip"><span class="stat-num" id="stat-valid">0</span><span>Valid Invoices</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ UPLOAD ══════════════════════════ -->
+<section class="section" id="upload-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Step 1</span>
+      <h2 class="section-title">Upload Invoice Images</h2>
+      <p class="section-desc">Drag and drop or click to select PNG, JPG, or JPEG files. Multiple files supported.</p>
+    </div>
+
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg" hidden />
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <h3 class="upload-title">Drop invoice images here</h3>
+      <p class="upload-hint">or <span class="upload-browse">browse files</span></p>
+      <p class="upload-formats">Supported: PNG · JPG · JPEG — Max 50 MB total</p>
+    </div>
+
+    <!-- File Preview List -->
+    <div class="file-list" id="file-list" hidden>
+      <div class="file-list-header">
+        <span id="file-count-label">0 files selected</span>
+        <button class="btn-ghost" id="clear-files-btn">Clear All</button>
+      </div>
+      <div class="file-chips" id="file-chips"></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container" id="progress-container" hidden>
+      <div class="progress-info">
+        <span id="progress-label">Processing invoices…</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <button class="btn-primary" id="analyze-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Analyze Invoices
+      </button>
+      <button class="btn-secondary" id="download-csv-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CSV
+      </button>
+      <button class="btn-secondary" id="view-report-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        View Report
+      </button>
+      <button class="btn-secondary" id="download-report-btn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Report
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ RESULTS ══════════════════════════ -->
+<section class="section" id="results-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Step 2</span>
+      <h2 class="section-title">Analysis Results</h2>
+      <p class="section-desc">Each row represents one uploaded invoice with full extracted data and anomaly status.</p>
+    </div>
+
+    <div class="results-wrapper" id="results-wrapper">
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <h3>No results yet</h3>
+        <p>Upload invoice images above and click "Analyze Invoices" to see results here.</p>
+      </div>
+
+      <!-- Results Table -->
+      <div class="table-container" id="table-container" hidden>
+        <div class="table-toolbar">
+          <span id="result-count-label" class="result-count">0 invoices</span>
+          <div class="table-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="anomaly">Anomalies Only</button>
+            <button class="filter-btn" data-filter="invalid">Invalid Only</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="results-table" id="results-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>File Name</th>
+                <th>Invoice No.</th>
+                <th>Date</th>
+                <th>Vendor</th>
+                <th>Amount</th>
+                <th>Valid</th>
+                <th>Anomaly</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ FEATURES ══════════════════════════ -->
+<section class="section features-section">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h4>Tesseract OCR</h4>
+        <p>LSTM engine with adaptive preprocessing — deskewing, sharpening, binarisation for maximum text accuracy.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h4>Isolation Forest</h4>
+        <p>Unsupervised ML anomaly detection — no labelled fraud data needed. Flags high/low outlier amounts.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <h4>Rule-Based Validation</h4>
+        <p>Date range, amount validity, and duplicate detection supplement the ML layer for comprehensive checks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h4>Visual Analytics</h4>
+        <p>Box plots and scatter plots showing amount distribution with outlier markers — embedded in the report.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+<footer class="footer">
+  <div class="footer-brand">Invoice<span class="brand-accent">AI</span></div>
+  <p>Professional Invoice Analyzer · OCR · Anomaly Detection · Automated Reporting</p>
+  <p class="footer-tech">Tesseract · OpenCV · scikit-learn · Flask · Python</p>
+</footer>
+
+<!-- ══════════════════════════ TOAST ══════════════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "invoice_number": [
+    "INVOICE NO[:\\s]*([A-Z0-9\\-]+)",
+    "BILL NO[:\\s]*([A-Z0-9\\-]+)"
+  ],
+  "date": [
+    "\\d{2}-\\w{3}-\\d{4}",
+    "\\w+ \\d{1,2}, \\d{4}"
+  ],
+  "amount": [
+    "GRAND TOTAL.*?(\\d+,?\\d+\\.\\d{2})"
+  ],
+  "vendor": []
+}
